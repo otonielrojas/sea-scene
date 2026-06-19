@@ -32,7 +32,15 @@ function useProximityGlow(realmPosition: [number, number, number]) {
   return register;
 }
 
-function MusicLandmark({ position, color }: { position: [number, number, number]; color: string }) {
+function MusicLandmark({
+  position,
+  color,
+  reducedMotion,
+}: {
+  position: [number, number, number];
+  color: string;
+  reducedMotion: boolean;
+}) {
   const register = useProximityGlow(position);
 
   return (
@@ -47,12 +55,20 @@ function MusicLandmark({ position, color }: { position: [number, number, number]
           <meshStandardMaterial ref={register} color={color} emissive={color} emissiveIntensity={0.2} />
         </mesh>
       ))}
-      <Sparkles count={40} scale={20} size={2} speed={0.2} color={color} />
+      {!reducedMotion && <Sparkles count={40} scale={20} size={2} speed={0.2} color={color} />}
     </group>
   );
 }
 
-function ArtLandmark({ position, color }: { position: [number, number, number]; color: string }) {
+function ArtLandmark({
+  position,
+  color,
+  reducedMotion,
+}: {
+  position: [number, number, number];
+  color: string;
+  reducedMotion: boolean;
+}) {
   const register = useProximityGlow(position);
 
   return (
@@ -73,12 +89,20 @@ function ArtLandmark({ position, color }: { position: [number, number, number]; 
           />
         </mesh>
       ))}
-      <Sparkles count={35} scale={25} size={2.5} speed={0.1} color={color} />
+      {!reducedMotion && <Sparkles count={35} scale={25} size={2.5} speed={0.1} color={color} />}
     </group>
   );
 }
 
-function CodeLandmark({ position, color }: { position: [number, number, number]; color: string }) {
+function CodeLandmark({
+  position,
+  color,
+  reducedMotion,
+}: {
+  position: [number, number, number];
+  color: string;
+  reducedMotion: boolean;
+}) {
   const register = useProximityGlow(position);
 
   return (
@@ -93,7 +117,7 @@ function CodeLandmark({ position, color }: { position: [number, number, number];
           <meshStandardMaterial ref={register} color={color} emissive={color} emissiveIntensity={0.2} />
         </mesh>
       ))}
-      <Sparkles count={50} scale={18} size={1.5} speed={0.4} color={color} />
+      {!reducedMotion && <Sparkles count={50} scale={18} size={1.5} speed={0.4} color={color} />}
     </group>
   );
 }
@@ -107,6 +131,7 @@ const LANDMARKS: Record<RealmId, typeof MusicLandmark> = {
 export default function RealmMarkers() {
   const { camera } = useThree();
   const setNearestRealm = useWorldStore((s) => s.setNearestRealm);
+  const reducedMotion = useWorldStore((s) => s.reducedMotion);
 
   useFrame(() => {
     const camPos: [number, number, number] = [camera.position.x, camera.position.y, camera.position.z];
@@ -117,7 +142,14 @@ export default function RealmMarkers() {
     <>
       {REALMS.map((realm) => {
         const Landmark = LANDMARKS[realm.id];
-        return <Landmark key={realm.id} position={realm.position} color={realm.color} />;
+        return (
+          <Landmark
+            key={realm.id}
+            position={realm.position}
+            color={realm.color}
+            reducedMotion={reducedMotion}
+          />
+        );
       })}
     </>
   );

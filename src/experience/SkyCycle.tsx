@@ -18,7 +18,10 @@ export default function SkyCycle() {
 
   useFrame((_, delta) => {
     let progress = skyProgress;
-    if (!reducedMotion) {
+    if (reducedMotion) {
+      progress = 0.55;
+      if (skyProgress !== 0.55) setSkyProgress(0.55);
+    } else {
       progress = (skyProgress + delta / CYCLE_DURATION_SEC) % 1;
       setSkyProgress(progress);
     }
